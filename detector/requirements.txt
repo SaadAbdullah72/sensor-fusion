@@ -1,0 +1,7 @@
+ultralytics
+psycopg[binary]
+numpy
+pyproj
+Pillow
+huggingface_hub
+transformers

@@ -1,0 +1,57 @@
+services:
+
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: sensor_fusion_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sensoradmin
+      POSTGRES_PASSWORD: sensorpass
+      POSTGRES_DB: sensor_fusion
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1_schema.sql
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/2_seed.sql
+
+  backend:
+    build: ./backend
+    container_name: sensor_fusion_backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+
+  geoai_agent:
+    build: ./geoai_agent
+    container_name: sensor_fusion_geoai
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    depends_on:
+      - backend
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./geoai_agent:/app
+
+  detector:
+    build: ./detector
+    profiles: ["tools"]
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://sensoradmin:sensorpass@db:5432/sensor_fusion
+      HF_TOKEN: ${HF_TOKEN}
+    volumes:
+      - ./detector:/code
+      - ./backend/data:/app/data:ro
+
+volumes:
+  pgdata:
