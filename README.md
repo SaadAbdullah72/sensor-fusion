@@ -129,17 +129,3 @@ docker compose logs backend     # backend logs
 docker compose down -v          # stop and DELETE the database
 ```
 
-## Troubleshooting
-
-- **"Empty reply from server" right after starting:** the backend is still booting. Wait a minute and retry.
-- **Map shows no data:** no observations have been ingested yet (see "Adding data").
-- **Frontend shows "Failed to fetch":** the backend is not running or `frontend/.env` has the wrong address. Restart Expo with `npx expo start --web --clear` after changing `.env`.
-
-## Working with Git
-
-- Never commit `.env` files or `backend/data/`.
-- Create a branch for each change (`git checkout -b feature/name`), push it, and open a Pull Request. Do not commit directly to `main`.
-
-## Data sources and attribution
-
-Contains modified Copernicus Sentinel data. NEXRAD data from NOAA/Unidata. LiDAR from USGS 3DEP. Map data © OpenStreetMap contributors.
