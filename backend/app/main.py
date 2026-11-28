@@ -11,7 +11,9 @@ from fastapi.middleware.cors import CORSMiddleware # pyright: ignore[reportMissi
 from fastapi.staticfiles import StaticFiles # pyright: ignore[reportMissingImports]
 from sqlalchemy.orm import Session # pyright: ignore[reportMissingImports]
 
-from app.api import crops, detections, heatmap, observations, reports
+from app.api import (
+    crops, detections, heatmap, lidar_buildings, observations, reports, sar_ships,
+)
 from app.database import get_db
 from app.fetchers.usgs3dep import download_file
 from app.ingestion.base import DuplicateObservationError
@@ -316,6 +318,8 @@ app.include_router(heatmap.router)
 app.include_router(reports.router)
 app.include_router(detections.router)
 app.include_router(crops.router)
+app.include_router(sar_ships.router)
+app.include_router(lidar_buildings.router)
 # ---------------------------------------------------------
 # CORS
 # ---------------------------------------------------------

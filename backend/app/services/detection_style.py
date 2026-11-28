@@ -12,7 +12,9 @@ CLASS_COLORS = {
     "watercraft": "#26A69A",
     "trailer": "#9E9D24",
     "cart": "#6D4C41",
-    "vehicle": "#78909C",    
+    "vehicle": "#78909C",
+    "ship": "#304FFE",    
+    "building": "#FF7043",
 }
 DEFAULT_COLOR = "#607D8B"
 DEFAULT_MIN_CONF = 0.5  # persons below this are mostly footprints and shadows
