@@ -241,3 +241,76 @@ export const getGlobalAlerts = (limit = 5) =>
   geoaiGet("/global-alerts", {
     limit,
   });
+
+// ---------------------------------------------------------------------------
+// SAR ships (Sentinel-1 detections with evidence)
+// ---------------------------------------------------------------------------
+
+export async function getSarScenes() {
+  const res = await fetch(`${API_BASE}/sar-ships/scenes`);
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch SAR scenes: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function getSarShips(observationId) {
+  const res = await fetch(
+    `${API_BASE}/sar-ships?observation_id=${observationId}`
+  );
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch SAR ships: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+
+// SAR ship detection image chip (Sentinel-1 amplitude around one detection)
+export const sarChipUrl = (id) => `${API_BASE}/sar-ships/${id}/chip`;
+
+
+// ---------------------------------------------------------------------------
+// LiDAR buildings (footprints with evaluation against OpenStreetMap)
+// ---------------------------------------------------------------------------
+
+export async function getLidarScenes() {
+  const res = await fetch(`${API_BASE}/lidar-buildings/scenes`);
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch LiDAR scenes: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function getLidarBuildings(observationId, method) {
+  const res = await fetch(
+    `${API_BASE}/lidar-buildings?observation_id=${observationId}&method=${method}`
+  );
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch LiDAR buildings: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function getLidarEvaluation(observationId) {
+  const res = await fetch(
+    `${API_BASE}/lidar-buildings/evaluation?observation_id=${observationId}`
+  );
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch LiDAR evaluation: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+
+// LiDAR building footprint image (hillshade + height above ground)
+export const lidarChipUrl = (id) => `${API_BASE}/lidar-buildings/${id}/chip`;

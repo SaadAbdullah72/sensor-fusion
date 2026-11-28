@@ -18,3 +18,6 @@ reportlab==5.1.0
 # Object detection
 ultralytics
 numpy
+
+scipy
+overturemaps

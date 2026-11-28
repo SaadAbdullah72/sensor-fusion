@@ -2440,11 +2440,13 @@ function DetectionInspector({ detection, onClose }) {
         </Pressable>
       </View>
 
-      <Image
-        source={{ uri: detectionCropUrl(detection.id) }}
-        style={styles.detectionCrop}
-        resizeMode="contain"
-      />
+      {detection.filename && (
+        <Image
+          source={{ uri: detectionCropUrl(detection.id) }}
+          style={styles.detectionCrop}
+          resizeMode="contain"
+        />
+      )}
 
       <InspectorRow label="Class" value={detection.class_name} />
       <InspectorRow

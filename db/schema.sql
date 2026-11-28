@@ -174,3 +174,51 @@ CREATE INDEX idx_detections_location
 
 CREATE INDEX idx_detections_observation
     ON detections (observation_id);
+
+
+-- ─────────────────────────────────────────────
+-- Evidence behind each detection (AIS / GFW / repeat test)
+-- ─────────────────────────────────────────────
+
+CREATE TABLE detection_evidence (
+    detection_id      INTEGER PRIMARY KEY
+                      REFERENCES detections(id) ON DELETE CASCADE,
+    status            VARCHAR(30) NOT NULL,
+    ais_mmsi          VARCHAR(20),
+    ais_length_m      REAL,
+    gfw_mmsi          VARCHAR(20),
+    gfw_length_m      REAL,
+    repeats_in_scenes INTEGER,
+    updated_at        TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX idx_detection_evidence_status ON detection_evidence (status);
+-- ─────────────────────────────────────────────
+-- LiDAR building footprints and their evaluation
+-- ─────────────────────────────────────────────
+
+CREATE TABLE lidar_buildings (
+    id               SERIAL PRIMARY KEY,
+    observation_id   INTEGER NOT NULL
+                     REFERENCES observations(observation_id) ON DELETE CASCADE,
+    method           VARCHAR(30) NOT NULL,
+    footprint        GEOMETRY(POLYGON, 4326) NOT NULL,
+    area_m2          REAL,
+    height_m         REAL,
+    status           VARCHAR(30) NOT NULL,
+    osm_overlap      REAL,
+    provider_overlap REAL,
+    created_at       TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX idx_lidar_buildings_geom ON lidar_buildings USING GIST (footprint);
+CREATE INDEX idx_lidar_buildings_obs ON lidar_buildings (observation_id, method);
+
+CREATE TABLE lidar_evaluation (
+    observation_id INTEGER NOT NULL
+                   REFERENCES observations(observation_id) ON DELETE CASCADE,
+    method         VARCHAR(30) NOT NULL,
+    metrics        JSONB NOT NULL,
+    updated_at     TIMESTAMPTZ DEFAULT now(),
+    PRIMARY KEY (observation_id, method)
+);

@@ -1,7 +1,13 @@
-"""Downloads the newest Sentinel scene over a point and hands it to auto-ingest.
+"""Downloads a Sentinel scene over a point and hands it to auto-ingest.
 
-Usage: python scripts/fetch_sentinel.py s2|s1 <lat> <lon> [days_back=60]
+Usage:
+  python scripts/fetch_sentinel.py s2|s1 <lat> <lon> [days_back=60]
+  python scripts/fetch_sentinel.py s1 <lat> <lon> --start 2025-06-01 --end 2025-06-30 --list
+  python scripts/fetch_sentinel.py s1 <lat> <lon> --start 2025-06-14 --end 2025-06-15 --pick 0
+
+--end is exclusive. --list prints the matching scenes (newest first) and downloads nothing.
 """
+import argparse
 import os
 import shutil
 import sys
@@ -23,28 +29,44 @@ S2_INCLUDE = r"MTD_MSIL2A\.xml$|" + "|".join(
 )
 S1_INCLUDE = r"manifest\.safe$|/measurement/.*\.tiff$"
 
-if len(sys.argv) < 4 or sys.argv[1] not in ("s1", "s2"):
-    sys.exit(__doc__)
+ap = argparse.ArgumentParser(
+    description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+)
+ap.add_argument("mission", choices=["s1", "s2"])
+ap.add_argument("lat", type=float)
+ap.add_argument("lon", type=float)
+ap.add_argument("days_back", type=int, nargs="?", default=60)
+ap.add_argument("--start", help="YYYY-MM-DD (inclusive)")
+ap.add_argument("--end", help="YYYY-MM-DD (exclusive)")
+ap.add_argument("--list", action="store_true", help="list scenes, do not download")
+ap.add_argument("--pick", type=int, default=0, help="index in the list to download")
+args = ap.parse_args()
 
-mission = sys.argv[1]
-lat, lon = float(sys.argv[2]), float(sys.argv[3])
-days = int(sys.argv[4]) if len(sys.argv) > 4 else 60
-
+lat, lon = args.lat, args.lon
 bbox = f"{lon - 0.01},{lat - 0.01},{lon + 0.01},{lat + 0.01}"
-start = (date.today() - timedelta(days=days)).isoformat()
-end = (date.today() + timedelta(days=1)).isoformat()
+start = args.start or (date.today() - timedelta(days=args.days_back)).isoformat()
+end = args.end or (date.today() + timedelta(days=1)).isoformat()
+top = 20
 
-if mission == "s2":
-    products = sentinel2.search_products(bbox, start, end, max_cloud_cover=20, top=5)
+if args.mission == "s2":
+    products = sentinel2.search_products(bbox, start, end, max_cloud_cover=20, top=top)
     folder, include = "sentinel2", S2_INCLUDE
 else:
-    products = sentinel1.search_products(bbox, start, end, top=5)
+    products = sentinel1.search_products(bbox, start, end, top=top)
     folder, include = "sentinel1", S1_INCLUDE
 
 if not products:
-    sys.exit(f"No {mission} products in the last {days} days. Try a larger days_back.")
+    sys.exit(f"No {args.mission} products between {start} and {end}.")
 
-product = products[0]  # newest first
+if args.list:
+    for i, p in enumerate(products):
+        print(i, p["Name"], (p.get("ContentDate") or {}).get("Start"))
+    sys.exit(0)
+
+if args.pick >= len(products):
+    sys.exit(f"--pick {args.pick} is out of range (0 to {len(products) - 1}).")
+
+product = products[args.pick]
 print("Scene:", product["Name"])
 
 final = os.path.join(DATA_ROOT, folder, product["Name"])

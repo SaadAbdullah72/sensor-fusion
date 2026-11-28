@@ -14,6 +14,8 @@ import DashboardScreen from "./components/DashboardScreen";
 import MapScreen from "./components/MapScreen";
 import FusionScreen from "./components/FusionScreen";
 import CompareScreen from "./components/CompareScreen";
+import ShipsScreen from "./components/ShipsScreen";
+import BuildingsScreen from "./components/BuildingsScreen";
 
 import {
   getStats,
@@ -46,6 +48,16 @@ const TABS = [
     key: "Compare",
     label: "Compare",
     component: CompareScreen,
+  },
+  {
+    key: "Ships",
+    label: "SAR Ships",
+    component: ShipsScreen,
+  },
+  {
+    key: "LiDAR",
+    label: "LiDAR",
+    component: BuildingsScreen,
   },
 ];
 
