@@ -6,7 +6,7 @@ psycopg[binary]==3.2.13
 alembic==1.13.3
 pydantic-settings==2.5.2
 rasterio>=1.4.0
-shapely==2.0.6
+shapely>=2.1.0
 laspy[lazrs]==2.5.4
 pyproj>=3.6.1
 arm-pyart==2.0.1
